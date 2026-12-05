@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register Kegiatan Pengawasan Irsus</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#1f2937;font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:#6b7280;margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid #e5e7eb}
+.tab{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 12px;color:#6b7280}
+.tab.active{color:#2563eb;border-bottom-color:#2563eb;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
+.stat .n{font-size:22px;font-weight:600}
+.stat .l{color:#6b7280;font-size:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;color:#1f2937;background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:8px 10px}
+input[type=search]{flex:1;min-width:200px}
+textarea{width:100%;min-height:70px;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:8px 12px;border:1px solid #d1d5db;background:#fff;color:#1f2937}
+button.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+button.danger{color:#dc2626}
+button.small{padding:4px 8px;font-size:12px}
+button:disabled{opacity:.5;cursor:wait}
+.status{color:#2563eb;margin-bottom:10px;min-height:1.2em}
+.status.error{color:#dc2626}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;overflow:auto}
+table{width:100%;border-collapse:collapse}
+#tblReg{min-width:1100px}
+#tblArsip{min-width:900px}
+th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+th{font-size:12px;color:#6b7280;background:#f9fafb;position:sticky;top:0}
+tr:hover td{background:#f9fafb}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#e5e7eb;white-space:nowrap}
+.muted{color:#9ca3af}
+.empty{text-align:center;color:#6b7280;padding:30px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.modal h2{font-size:17px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;color:#6b7280}
+.full{grid-column:1/-1}
+.timlist{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;max-height:200px;overflow:auto;border:1px solid #d1d5db;border-radius:8px;padding:8px}
+.timlist label{font-size:13px;color:#1f2937;display:flex;gap:6px;align-items:flex-start}
+.timlist input{padding:0;margin-top:3px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.confirm{display:none;background:#f9fafb;border:1px solid #dc2626;border-radius:8px;padding:10px;margin-top:12px;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.confirm.show{display:flex}
+@media (max-width:600px){.grid2,.timlist{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Register Kegiatan Pengawasan Irsus</h1>
+  <p class="sub">Data penugasan pengawasan Inspektorat Aceh, Tahun 2026</p>
+
+  <div class="tabs">
+    <button class="tab active" id="tabReg">Register Kegiatan</button>
+    <button class="tab" id="tabArsip">Arsip Surat Tugas</button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <!-- ===== Register ===== -->
+  <div id="viewReg">
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Cari uraian, nomor surat, atau nomor LHP...">
+      <select id="fJenis"></select>
+      <select id="fBulan"></select>
+      <button class="primary" id="btnAdd">+ Tambah</button>
+      <button id="btnReload">Muat ulang</button>
+    </div>
+    <div class="card">
+      <table id="tblReg">
+        <thead>
+          <tr>
+            <th>No</th><th>Sumber</th><th>Jenis</th><th>Bulan</th><th>Masa Pemeriksaan</th>
+            <th>Nomor Surat Tugas</th><th>Uraian Kegiatan</th><th>Tim Pemeriksa</th>
+            <th>Status</th><th>Nomor LHP</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== Arsip ST ===== -->
+  <div id="viewArsip" style="display:none">
+    <div class="toolbar">
+      <input type="search" id="searchArsip" placeholder="Cari nomor ST, uraian, atau nama tim...">
+      <button class="primary" id="btnArsipAdd">+ Arsip ST</button>
+      <button id="btnArsipReload">Muat ulang</button>
+    </div>
+    <div class="card">
+      <table id="tblArsip">
+        <thead>
+          <tr>
+            <th>No</th><th>Nomor ST</th><th>Tanggal ST</th><th>Uraian</th>
+            <th>Tim</th><th>Masa Pemeriksaan</th><th>Dokumen</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyArsip"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Register -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="formTitle">Tambah Kegiatan</h2>
+    <div class="grid2">
+      <div class="field"><label>Sumber penugasan</label><input type="text" id="sumber" placeholder="Pengaduan, Permintaan APH, dll"></div>
+      <div class="field"><label>Jenis penugasan</label><input type="text" id="jenis" placeholder="ADTTL, PKKN, AI, MCP KPK, dll"></div>
+      <div class="field"><label>Tanggal mulai</label><input type="date" id="mulai"></div>
+      <div class="field"><label>Tanggal selesai</label><input type="date" id="selesai"></div>
+      <div class="field"><label>Nomor surat tugas</label><input type="text" id="surat"></div>
+      <div class="field"><label>Status</label>
+        <select id="status_f">
+          <option value="">-</option>
+          <option value="Proses">Proses</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+      </div>
+      <div class="field full"><label>Uraian kegiatan</label><textarea id="uraian"></textarea></div>
+      <div class="field full"><label>Tim pemeriksa (centang)</label><div id="timList" class="timlist"></div></div>
+      <div class="field"><label>Nomor LHP / alasan proses</label><input type="text" id="lhp"></div>
+      <div class="field"><label>Tanggal LHP</label><input type="date" id="tglLhp"></div>
+    </div>
+    <div class="confirm" id="confirmBox">
+      <span>Yakin ingin menghapus kegiatan ini?</span>
+      <div style="display:flex;gap:8px">
+        <button class="danger" id="btnYes">Ya, hapus</button>
+        <button id="btnNo">Batal</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="danger" id="btnDelete" style="margin-right:auto;display:none">Hapus</button>
+      <button id="btnCancel">Batal</button>
+      <button class="primary" id="btnSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Arsip ST -->
+<div class="overlay" id="overlayArsip">
+  <div class="modal">
+    <h2>Arsip Surat Tugas</h2>
+    <div class="grid2">
+      <div class="field"><label>Nomor ST</label><input type="text" id="aNomor" placeholder="800.1.11.1/569"></div>
+      <div class="field"><label>Tanggal ST</label><input type="date" id="aTgl"></div>
+      <div class="field"><label>Masa mulai</label><input type="date" id="aMulai"></div>
+      <div class="field"><label>Masa selesai</label><input type="date" id="aSelesai"></div>
+      <div class="field full"><label>Uraian</label><textarea id="aUraian"></textarea></div>
+      <div class="field full"><label>Tim pemeriksa (centang)</label><div id="aTimList" class="timlist"></div></div>
+      <div class="field full"><label>File PDF surat tugas (opsional, maksimal 5 MB)</label><input type="file" id="aPdf" accept="application/pdf"></div>
+    </div>
+    <div class="actions">
+      <button id="btnArsipCancel">Batal</button>
+      <button class="primary" id="btnArsipSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== KONFIGURASI: isi dengan URL Web App dan kata sandi dari Apps Script ======
+const API_URL = "https://script.google.com/macros/s/AKfycby1etQA8sp4XAh8-hWDN5p-B13PECNLPhwRFsKrLWwWoJV7lAvHoKiA39OncZc0zWlXJA/exec";
+const TOKEN = "Blitzvoyager@49";
+// ==================================================================================
+
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+let data = [];
+let arsip = [];
+let pegawai = [];
+let editRow = null;
+
+const $ = id => document.getElementById(id);
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fmt(d){
+  if(!d) return "-";
+  const [y,m,dd] = d.split("-");
+  return `${+dd} ${BULAN[+m-1]} ${y}`;
+}
+function bulanOf(d){ return d ? BULAN[+d.split("-")[1]-1] : "-"; }
+function setStatus(msg, isError){
+  const el = $("status");
+  el.textContent = msg || "";
+  el.className = "status" + (isError ? " error" : "");
+}
+function setBusy(b){
+  document.querySelectorAll("button").forEach(btn => btn.disabled = b);
+}
+function parseTim(s){
+  return String(s || "").split(/\n|;/).map(t => t.trim()).filter(Boolean);
+}
+
+async function apiGet(action){
+  const extra = action ? `&action=${action}` : "";
+  const r = await fetch(`${API_URL}?token=${encodeURIComponent(TOKEN)}${extra}`);
+  return r.json();
+}
+async function apiPost(payload){
+  const r = await fetch(API_URL, {method:"POST", body: JSON.stringify({token: TOKEN, ...payload})});
+  return r.json();
+}
+
+// ===== Daftar centang tim (dipakai di dua form) =====
+function renderCheck(containerId, selected){
+  const sel = new Set(selected);
+  const extra = selected.filter(n => !pegawai.includes(n));
+  const semua = [...pegawai, ...extra];
+  $(containerId).innerHTML = semua.length
+    ? semua.map(n => `<label><input type="checkbox" value="${esc(n)}" ${sel.has(n) ? "checked" : ""}> ${esc(n)}</label>`).join("")
+    : '<span class="muted">Daftar pegawai kosong. Isi tab Pegawai di spreadsheet.</span>';
+}
+function checkedNames(containerId){
+  return [...document.querySelectorAll(`#${containerId} input:checked`)].map(i => i.value);
+}
+
+// ===== Muat data =====
+async function loadPegawai(){
+  const res = await apiGet("pegawai");
+  if(!res.ok) throw new Error(res.error || "Gagal memuat pegawai");
+  pegawai = res.data;
+}
+async function loadRegister(){
+  const res = await apiGet();
+  if(!res.ok) throw new Error(res.error || "Gagal memuat register");
+  data = res.data.sort((a,b) => (a.mulai||"").localeCompare(b.mulai||"") || (+a.no||0)-(+b.no||0));
+}
+async function loadArsip(){
+  const res = await apiGet("arsip");
+  if(!res.ok) throw new Error(res.error || "Gagal memuat arsip");
+  arsip = res.data;
+}
+
+async function loadAll(){
+  setBusy(true);
+  setStatus("Memuat data dari spreadsheet...");
+  try{
+    await loadPegawai();
+    await loadRegister();
+    await loadArsip();
+    render();
+    renderArsip();
+    setStatus(`Data dimuat: ${data.length} kegiatan, ${arsip.length} arsip ST`);
+  }catch(e){
+    setStatus("Gagal memuat data: " + e.message, true);
+  }
+  setBusy(false);
+}
+
+// ===== Tampilan register =====
+function renderStats(){
+  const selesai = data.filter(x => x.status === "Selesai").length;
+  const proses = data.filter(x => x.status === "Proses").length;
+  const kpk = data.filter(x => x.sumber === "MCP KPK").length;
+  const items = [["Total kegiatan", data.length],["Selesai", selesai],["Proses", proses],["Dari MCP KPK", kpk]];
+  $("stats").innerHTML = items.map(([l,n]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+}
+function renderFilters(){
+  const sj = $("fJenis"), cj = sj.value;
+  const jenis = [...new Set(data.map(x => x.jenis).filter(Boolean))].sort();
+  sj.innerHTML = `<option value="">Semua jenis</option>` + jenis.map(j => `<option value="${esc(j)}">${esc(j)}</option>`).join("");
+  sj.value = cj;
+  const sb = $("fBulan"), cb = sb.value;
+  sb.innerHTML = `<option value="">Semua bulan</option>` + BULAN.map((b,i) => `<option value="${i+1}">${b}</option>`).join("");
+  sb.value = cb;
+}
+function renderTable(){
+  const q = $("search").value.trim().toLowerCase();
+  const j = $("fJenis").value;
+  const b = $("fBulan").value;
+  const rows = data.filter(x => {
+    if(j && x.jenis !== j) return false;
+    if(b && x.mulai && (+x.mulai.split("-")[1]) !== +b) return false;
+    if(q && ![x.uraian,x.surat,x.lhp,x.sumber,x.jenis,x.tim].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $("tbody").innerHTML = rows.length ? rows.map(x => `
+    <tr>
+      <td>${esc(x.no) || "-"}</td>
+      <td>${esc(x.sumber) || "-"}</td>
+      <td><span class="badge">${esc(x.jenis) || "-"}</span></td>
+      <td>${bulanOf(x.mulai)}</td>
+      <td>${fmt(x.mulai)} – ${fmt(x.selesai)}</td>
+      <td>${esc(x.surat) || "-"}</td>
+      <td>${esc(x.uraian) || "-"}</td>
+      <td>${parseTim(x.tim).length ? esc(parseTim(x.tim).join(", ")) : "-"}</td>
+      <td>${esc(x.status) || '<span class="muted">-</span>'}</td>
+      <td>${esc(x.lhp) || '<span class="muted">-</span>'}${x.tglLhp ? `<div class="muted">${fmt(x.tglLhp)}</div>` : ""}</td>
+      <td><button class="small" onclick="openForm(${x.row})">Ubah</button></td>
+    </tr>`).join("")
+    : `<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>`;
+}
+function render(){
+  renderStats();
+  renderFilters();
+  renderTable();
+}
+
+// ===== Form register =====
+function openForm(row){
+  editRow = row;
+  const isNew = row === null;
+  const x = isNew ? {sumber:"",jenis:"",mulai:"",selesai:"",surat:"",uraian:"",tim:"",status:"",lhp:"",tglLhp:""}
+                  : data.find(d => d.row === row);
+  $("formTitle").textContent = isNew ? "Tambah Kegiatan" : "Ubah Kegiatan";
+  $("sumber").value = x.sumber || "";
+  $("jenis").value = x.jenis || "";
+  $("mulai").value = x.mulai || "";
+  $("selesai").value = x.selesai || "";
+  $("surat").value = x.surat || "";
+  $("uraian").value = x.uraian || "";
+  $("status_f").value = x.status || "";
+  $("lhp").value = x.lhp || "";
+  $("tglLhp").value = x.tglLhp || "";
+  renderCheck("timList", parseTim(x.tim));
+  $("btnDelete").style.display = isNew ? "none" : "inline-block";
+  $("confirmBox").classList.remove("show");
+  $("overlay").classList.add("open");
+}
+function closeForm(){ $("overlay").classList.remove("open"); }
+
+async function saveForm(){
+  const item = {
+    sumber: $("sumber").value.trim(),
+    jenis: $("jenis").value.trim(),
+    mulai: $("mulai").value,
+    selesai: $("selesai").value,
+    surat: $("surat").value.trim(),
+    uraian: $("uraian").value.trim(),
+    tim: checkedNames("timList").join("; "),
+    status: $("status_f").value,
+    lhp: $("lhp").value.trim(),
+    tglLhp: $("tglLhp").value
+  };
+  if(!item.uraian && !item.surat){ alert("Isi minimal uraian kegiatan atau nomor surat tugas."); return; }
+  if(item.mulai && item.selesai && item.selesai < item.mulai){ alert("Tanggal selesai tidak boleh sebelum tanggal mulai."); return; }
+  setBusy(true);
+  setStatus("Menyimpan ke spreadsheet...");
+  try{
+    const res = editRow === null
+      ? await apiPost({action:"add", item})
+      : await apiPost({action:"update", row: editRow, item});
+    if(!res.ok) throw new Error(res.error || "Gagal menyimpan");
+    closeForm();
+    await loadAll();
+  }catch(e){
+    setStatus("Gagal menyimpan: " + e.message, true);
+  }
+  setBusy(false);
+}
+async function deleteRow(){
+  setBusy(true);
+  setStatus("Menghapus dari spreadsheet...");
+  try{
+    const res = await apiPost({action:"delete", row: editRow});
+    if(!res.ok) throw new Error(res.error || "Gagal menghapus");
+    closeForm();
+    await loadAll();
+  }catch(e){
+    setStatus("Gagal menghapus: " + e.message, true);
+  }
+  setBusy(false);
+}
+
+// ===== Arsip ST =====
+function renderArsip(){
+  const q = $("searchArsip").value.trim().toLowerCase();
+  const rows = arsip.filter(x => !q || [x.nomor,x.uraian,x.tim].join(" ").toLowerCase().includes(q));
+  $("tbodyArsip").innerHTML = rows.length ? rows.map((x,i) => `
+    <tr>
+      <td>${esc(x.no) || i+1}</td>
+      <td>${esc(x.nomor)}</td>
+      <td>${fmt(x.tglSurat)}</td>
+      <td>${esc(x.uraian) || "-"}</td>
+      <td>${esc(parseTim(x.tim).join(", ")) || "-"}<div class="muted">${x.jumlahTim ? x.jumlahTim + " orang" : ""}</div></td>
+      <td>${fmt(x.mulai)} – ${fmt(x.selesai)}</td>
+      <td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">Buka PDF</a>` : '<span class="muted">Tidak ada</span>'}</td>
+    </tr>`).join("")
+    : `<tr><td colspan="7" class="empty">Belum ada arsip.</td></tr>`;
+}
+function openArsipForm(){
+  $("aNomor").value = "";
+  $("aTgl").value = "";
+  $("aMulai").value = "";
+  $("aSelesai").value = "";
+  $("aUraian").value = "";
+  $("aPdf").value = "";
+  renderCheck("aTimList", []);
+  $("overlayArsip").classList.add("open");
+}
+function readFileBase64(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1]);
+    r.onerror = () => reject(new Error("Gagal membaca file"));
+    r.readAsDataURL(file);
+  });
+}
+async function saveArsipForm(){
+  const names = checkedNames("aTimList");
+  const item = {
+    nomor: $("aNomor").value.trim(),
+    tglSurat: $("aTgl").value,
+    mulai: $("aMulai").value,
+    selesai: $("aSelesai").value,
+    uraian: $("aUraian").value.trim(),
+    tim: names.join("; "),
+    jumlahTim: names.length
+  };
+  if(!item.nomor){ alert("Nomor ST wajib diisi."); return; }
+  const file = $("aPdf").files[0];
+  let pdf = "", fileName = "";
+  if(file){
+    if(file.size > 5 * 1024 * 1024){ alert("File lebih dari 5 MB. Kecilkan dulu ukuran PDF-nya."); return; }
+    pdf = await readFileBase64(file);
+    fileName = file.name;
+  }
+  setBusy(true);
+  setStatus("Menyimpan arsip...");
+  try{
+    const res = await apiPost({action:"saveArsip", item, pdf, fileName});
+    if(!res.ok) throw new Error(res.error || "Gagal menyimpan arsip");
+    $("overlayArsip").classList.remove("open");
+    await loadAll();
+  }catch(e){
+    setStatus("Gagal menyimpan arsip: " + e.message, true);
+  }
+  setBusy(false);
+}
+
+// ===== Tab =====
+function showTab(name){
+  const reg = name === "reg";
+  $("viewReg").style.display = reg ? "" : "none";
+  $("viewArsip").style.display = reg ? "none" : "";
+  $("tabReg").classList.toggle("active", reg);
+  $("tabArsip").classList.toggle("active", !reg);
+}
+
+// ===== Event =====
+$("tabReg").onclick = () => showTab("reg");
+$("tabArsip").onclick = () => showTab("arsip");
+$("btnAdd").onclick = () => openForm(null);
+$("btnReload").onclick = loadAll;
+$("btnCancel").onclick = closeForm;
+$("btnSave").onclick = saveForm;
+$("btnDelete").onclick = () => $("confirmBox").classList.add("show");
+$("btnNo").onclick = () => $("confirmBox").classList.remove("show");
+$("btnYes").onclick = deleteRow;
+$("overlay").onclick = e => { if(e.target.id === "overlay") closeForm(); };
+$("btnArsipAdd").onclick = openArsipForm;
+$("btnArsipReload").onclick = loadAll;
+$("btnArsipCancel").onclick = () => $("overlayArsip").classList.remove("open");
+$("btnArsipSave").onclick = saveArsipForm;
+$("overlayArsip").onclick = e => { if(e.target.id === "overlayArsip") $("overlayArsip").classList.remove("open"); };
+["search","fJenis","fBulan"].forEach(id => $(id).addEventListener("input", renderTable));
+$("searchArsip").addEventListener("input", renderArsip);
+
+loadAll();
+</script>
+</body>
+</html>
